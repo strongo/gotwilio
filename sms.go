@@ -2,7 +2,7 @@ package gotwilio
 
 import (
 	"encoding/json"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"net/url"
 	"time"
@@ -83,7 +83,7 @@ func (twilio *Twilio) sendMessage(formValues url.Values) (smsResponse *SmsRespon
 	}
 	defer res.Body.Close()
 
-	responseBody, err := ioutil.ReadAll(res.Body)
+	responseBody, err := io.ReadAll(res.Body)
 	if err != nil {
 		return smsResponse, exception, err
 	}

@@ -14,7 +14,12 @@ import (
 // GenerateSignature computes the Twilio signature for verifying the
 // authenticity of a request.  It is based on the specification at:
 // https://www.twilio.com/docs/security#validating-requests
+// The error is always nil.
 func (twilio *Twilio) GenerateSignature(url string, form url.Values) ([]byte, error) {
+	return twilio.signature(url, form), nil
+}
+
+func (twilio *Twilio) signature(url string, form url.Values) []byte {
 	var buf bytes.Buffer
 
 	buf.WriteString(url)
@@ -36,19 +41,7 @@ func (twilio *Twilio) GenerateSignature(url string, form url.Values) ([]byte, er
 	mac := hmac.New(sha1.New, []byte(twilio.AuthToken))
 	mac.Write(buf.Bytes())
 
-	var expected bytes.Buffer
-	coder := base64.NewEncoder(base64.StdEncoding, &expected)
-	_, err := coder.Write(mac.Sum(nil))
-	if err != nil {
-		return nil, err
-	}
-
-	err = coder.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	return expected.Bytes(), nil
+	return base64.StdEncoding.AppendEncode(nil, mac.Sum(nil))
 }
 
 // CheckRequestSignature checks that the X-Twilio-Signature header on a request
@@ -70,15 +63,10 @@ func (twilio *Twilio) CheckRequestSignature(r *http.Request, baseURL string) (bo
 
 	url := baseURL + r.URL.String()
 
-	expected, err := twilio.GenerateSignature(url, r.PostForm)
-	if err != nil {
-		return false, err
-	}
-
 	actual := r.Header.Get("X-Twilio-Signature")
 	if actual == "" {
 		return false, errors.New("Request does not have a twilio signature header")
 	}
 
-	return hmac.Equal(expected, []byte(actual)), nil
+	return hmac.Equal(twilio.signature(url, r.PostForm), []byte(actual)), nil
 }

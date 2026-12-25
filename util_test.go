@@ -2,7 +2,7 @@ package gotwilio
 
 import (
 	"bytes"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"net/url"
 	"testing"
@@ -42,7 +42,7 @@ func TestCheckSignature(t *testing.T) {
 		Method: "POST",
 		URL:    u,
 		Header: h,
-		Body:   ioutil.NopCloser(b),
+		Body:   io.NopCloser(b),
 	}
 
 	valid, err := twilio.CheckRequestSignature(&r, testServerURL)
