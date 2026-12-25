@@ -63,7 +63,7 @@ func TestCheckSignature(t *testing.T) {
 	}
 
 	delete(h, "X-Twilio-Signature")
-	valid, err = twilio.CheckRequestSignature(&r, testServerURL)
+	_, err = twilio.CheckRequestSignature(&r, testServerURL)
 	if err == nil {
 		t.Fatal("Expected an error verifying a request without a signature header")
 	}

@@ -81,7 +81,7 @@ func (twilio *Twilio) sendMessage(formValues url.Values) (smsResponse *SmsRespon
 	if err != nil {
 		return smsResponse, exception, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	responseBody, err := io.ReadAll(res.Body)
 	if err != nil {

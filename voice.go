@@ -142,7 +142,7 @@ func (twilio *Twilio) voicePost(formValues url.Values) (*VoiceResponse, *Excepti
 	if err != nil {
 		return voiceResponse, exception, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	decoder := json.NewDecoder(res.Body)
 

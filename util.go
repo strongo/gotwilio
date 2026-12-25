@@ -54,7 +54,7 @@ func (twilio *Twilio) signature(url string, form url.Values) []byte {
 // header is an error.
 func (twilio *Twilio) CheckRequestSignature(r *http.Request, baseURL string) (bool, error) {
 	if r.Method != "POST" {
-		return false, errors.New("Checking signatures on non-POST requests is not implemented")
+		return false, errors.New("checking signatures on non-POST requests is not implemented")
 	}
 
 	if err := r.ParseForm(); err != nil {
@@ -65,7 +65,7 @@ func (twilio *Twilio) CheckRequestSignature(r *http.Request, baseURL string) (bo
 
 	actual := r.Header.Get("X-Twilio-Signature")
 	if actual == "" {
-		return false, errors.New("Request does not have a twilio signature header")
+		return false, errors.New("request does not have a twilio signature header")
 	}
 
 	return hmac.Equal(twilio.signature(url, r.PostForm), []byte(actual)), nil
